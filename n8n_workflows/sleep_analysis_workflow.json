@@ -1,0 +1,199 @@
+{
+  "name": "Sleep Data Analysis & AI Recommendation Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sleep_analysis",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook - Sleep Data",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "sleep-analysis-webhook"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Extract sleep data from webhook\nconst sleepData = items[0].json;\n\n// Calculate sleep score\nconst duration = sleepData.duration_hours;\nconst quality = sleepData.sleep_quality;\nconst mood = sleepData.mood;\n\n// Sleep score calculation (0-100)\nlet sleepScore = 0;\n\n// Duration scoring (40 points max)\nif (duration >= 7 && duration <= 9) {\n  sleepScore += 40;\n} else if (duration >= 6 && duration < 7) {\n  sleepScore += 30;\n} else if (duration >= 5 && duration < 6) {\n  sleepScore += 20;\n} else {\n  sleepScore += 10;\n}\n\n// Quality scoring (40 points max)\nsleepScore += (quality / 5) * 40;\n\n// Mood scoring (20 points max)\nsleepScore += (mood / 5) * 20;\n\nsleepScore = Math.round(sleepScore);\n\n// Determine recommendation type\nlet recommendationType = 'maintain';\nif (sleepScore < 40) {\n  recommendationType = 'urgent';\n} else if (sleepScore < 60) {\n  recommendationType = 'improve';\n} else if (sleepScore >= 80) {\n  recommendationType = 'excellent';\n}\n\nreturn [{\n  json: {\n    ...sleepData,\n    sleep_score: sleepScore,\n    recommendation_type: recommendationType,\n    analysis_timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "name": "Analyze Sleep Data",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"recommendation_type\"]}}",
+              "operation": "equals",
+              "value2": "urgent"
+            }
+          ]
+        }
+      },
+      "name": "Check If Urgent",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "operation": "create",
+        "model": "gpt-3.5-turbo",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a compassionate sleep coach. Provide urgent but supportive advice."
+            },
+            {
+              "role": "user",
+              "content": "User sleep score is {{$json[\"sleep_score\"]}}. Duration: {{$json[\"duration_hours\"]}}h, Quality: {{$json[\"sleep_quality\"]}}/5. Provide urgent sleep improvement advice."
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.7,
+          "maxTokens": 150
+        }
+      },
+      "name": "Generate Urgent AI Advice",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [850, 200]
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "operation": "create",
+        "model": "gpt-3.5-turbo",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are an encouraging sleep and wellness coach."
+            },
+            {
+              "role": "user",
+              "content": "User sleep score is {{$json[\"sleep_score\"]}}. Duration: {{$json[\"duration_hours\"]}}h, Quality: {{$json[\"sleep_quality\"]}}/5. Provide personalized advice."
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.7,
+          "maxTokens": 150
+        }
+      },
+      "name": "Generate Standard AI Advice",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [850, 400]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:5000/api/coach/save-recommendation",
+        "method": "POST",
+        "jsonParameters": true,
+        "options": {},
+        "bodyParametersJson": "={\n  \"user_id\": \"{{$json[\"user_id\"]}}\",\n  \"recommendation\": \"{{$json[\"choices\"][0][\"message\"][\"content\"]}}\",\n  \"type\": \"{{$node[\"Analyze Sleep Data\"].json[\"recommendation_type\"]}}\",\n  \"sleep_score\": {{$node[\"Analyze Sleep Data\"].json[\"sleep_score\"]}}\n}"
+      },
+      "name": "Save to Database",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"success\",\n  \"sleep_score\": {{$node[\"Analyze Sleep Data\"].json[\"sleep_score\"]}},\n  \"recommendation_saved\": true\n}"
+      },
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1250, 300]
+    }
+  ],
+  "connections": {
+    "Webhook - Sleep Data": {
+      "main": [
+        [
+          {
+            "node": "Analyze Sleep Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Sleep Data": {
+      "main": [
+        [
+          {
+            "node": "Check If Urgent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check If Urgent": {
+      "main": [
+        [
+          {
+            "node": "Generate Urgent AI Advice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate Standard AI Advice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Urgent AI Advice": {
+      "main": [
+        [
+          {
+            "node": "Save to Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Standard AI Advice": {
+      "main": [
+        [
+          {
+            "node": "Save to Database",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Database": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {},
+  "id": "sleep-analysis-workflow"
+}
