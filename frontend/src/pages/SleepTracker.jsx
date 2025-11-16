@@ -191,7 +191,7 @@ const SleepTracker = ({ userId }) => {
 
           {/* Sleep Time */}
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
+            <label className="block text-sm font-medium text-slate-700 mb-2 dark:text-slate-300">
               Sleep Time
             </label>
             <div className="flex gap-2">
@@ -208,7 +208,7 @@ const SleepTracker = ({ userId }) => {
                 name="sleep_period"
                 value={formData.sleep_period}
                 onChange={handleChange}
-                className="px-4 py-2 bg-slate-700 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="px-3 py-2 bg-slate-700 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <option value="AM">AM</option>
                 <option value="PM">PM</option>
@@ -218,7 +218,7 @@ const SleepTracker = ({ userId }) => {
 
           {/* Wake Date */}
           <div>
-            <label htmlFor="wake_date" className="block text-sm font-medium text-slate-300 mb-2">
+            <label htmlFor="wake_date" className="block text-sm font-medium text-slate-700 mb-2 dark:text-slate-300">
               Wake Date
             </label>
             <input
@@ -234,7 +234,7 @@ const SleepTracker = ({ userId }) => {
 
           {/* Wake Time */}
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
+            <label className="block text-sm font-medium text-slate-700 mb-2 dark:text-slate-300">
               Wake Time
             </label>
             <div className="flex gap-2">
@@ -251,7 +251,7 @@ const SleepTracker = ({ userId }) => {
                 name="wake_period"
                 value={formData.wake_period}
                 onChange={handleChange}
-                className="px-4 py-2 bg-slate-700 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="px-3 py-2 bg-slate-700 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <option value="AM">AM</option>
                 <option value="PM">PM</option>
@@ -259,81 +259,75 @@ const SleepTracker = ({ userId }) => {
             </div>
           </div>
 
-          {/* Sleep Duration Display */}
-          {sleepDuration !== null && !isNaN(sleepDuration) && sleepDuration > 0 && (
-            <div className="bg-slate-700/50 rounded-lg p-4 border border-slate-600">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-slate-400">Calculated Sleep Duration</p>
-                  <p className="text-2xl font-bold text-white mt-1">
-                    {sleepDuration} hours
-                  </p>
-                </div>
-                <div className="text-4xl">😴</div>
+          {/* Sleep Duration Preview */}
+          {sleepDuration !== null && (
+            <div className="bg-slate-700 rounded-lg p-4 border border-slate-600">
+              <div className="flex justify-between items-center">
+                <span className="text-slate-300">Estimated Sleep Duration:</span>
+                <span className="text-white font-semibold">{sleepDuration} hours</span>
               </div>
+              
+              {predictedQuality !== null && (
+                <div className="mt-2 flex justify-between items-center">
+                  <span className="text-slate-300">Suggested Quality Rating:</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-white font-semibold">{predictedQuality}/5</span>
+                    <button
+                      type="button"
+                      onClick={applySuggestedQuality}
+                      className="text-xs px-2 py-1 bg-primary-600 hover:bg-primary-700 text-white rounded transition-colors"
+                    >
+                      Apply
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
-          {/* Sleep Quality */}
+          {/* Mood */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <label htmlFor="sleep_quality" className="block text-sm font-medium text-slate-300">
-                Sleep Quality: {formData.sleep_quality}/5
-              </label>
-              {predictedQuality !== null && formData.sleep_quality !== predictedQuality && (
+            <label className="block text-sm font-medium text-slate-300 mb-2">
+              Morning Mood (1-5)
+            </label>
+            <div className="flex gap-2">
+              {[1, 2, 3, 4, 5].map((value) => (
                 <button
+                  key={value}
                   type="button"
-                  onClick={applySuggestedQuality}
-                  className="text-xs px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
+                  onClick={() => setFormData(prev => ({ ...prev, mood: value }))}
+                  className={`flex-1 py-2 rounded-md transition-colors ${
+                    formData.mood === value
+                      ? 'bg-primary-600 text-white'
+                      : 'bg-slate-700 text-white hover:bg-slate-600 border border-slate-600'
+                  }`}
                 >
-                  ✨ Use Suggested ({predictedQuality}/5)
+                  {value}
                 </button>
-              )}
-            </div>
-            {predictedQuality !== null && (
-              <div className="mb-2 text-xs text-slate-400">
-                💡 Based on {sleepDuration}h duration, we suggest: <strong className="text-blue-400">{predictedQuality}/5</strong>
-                {predictedQuality === 5 && " (Optimal sleep duration!)"}
-                {predictedQuality === 4 && " (Good sleep duration)"}
-                {predictedQuality === 3 && " (Could be better)"}
-                {predictedQuality === 2 && " (Insufficient sleep)"}
-                {predictedQuality === 1 && " (Very low sleep duration)"}
-              </div>
-            )}
-            <input
-              type="range"
-              id="sleep_quality"
-              name="sleep_quality"
-              min="1"
-              max="5"
-              value={formData.sleep_quality}
-              onChange={handleChange}
-              className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-primary-500"
-            />
-            <div className="flex justify-between text-xs text-slate-400 mt-1">
-              <span>Poor</span>
-              <span>Excellent</span>
+              ))}
             </div>
           </div>
 
-          {/* Mood */}
+          {/* Sleep Quality */}
           <div>
-            <label htmlFor="mood" className="block text-sm font-medium text-slate-300 mb-2">
-              Morning Mood: {formData.mood}/5
+            <label className="block text-sm font-medium text-slate-300 mb-2">
+              Sleep Quality (1-5)
             </label>
-            <input
-              type="range"
-              id="mood"
-              name="mood"
-              min="1"
-              max="5"
-              value={formData.mood}
-              onChange={handleChange}
-              className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-primary-500"
-            />
-            <div className="flex justify-between text-xs text-slate-400 mt-1">
-              <span>😞 Bad</span>
-              <span>😊 Great</span>
+            <div className="flex gap-2">
+              {[1, 2, 3, 4, 5].map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setFormData(prev => ({ ...prev, sleep_quality: value }))}
+                  className={`flex-1 py-2 rounded-md transition-colors ${
+                    formData.sleep_quality === value
+                      ? 'bg-primary-600 text-white'
+                      : 'bg-slate-700 text-white hover:bg-slate-600 border border-slate-600'
+                  }`}
+                >
+                  {value}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -345,49 +339,38 @@ const SleepTracker = ({ userId }) => {
             <textarea
               id="notes"
               name="notes"
-              rows="3"
+              rows={3}
               value={formData.notes}
               onChange={handleChange}
-              placeholder="Any observations about your sleep..."
+              placeholder="Anything notable about your sleep? (e.g., woke up multiple times, had caffeine late, etc.)"
               className="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-md text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
 
-          {/* Error Message */}
-          {error && (
-            <div className="rounded-md bg-red-900/50 border border-red-700 p-3">
-              <p className="text-sm text-red-200">{error}</p>
-            </div>
-          )}
-
-          {/* Success Message */}
-          {success && (
-            <div className="rounded-md bg-green-900/50 border border-green-700 p-3">
-              <p className="text-sm text-green-200">Sleep data logged successfully!</p>
-            </div>
-          )}
-
           {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? 'Logging...' : 'Log Sleep Data'}
-          </button>
-        </form>
-      </div>
+          <div className="pt-4">
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              {loading ? 'Logging Sleep Data...' : 'Log Sleep Data'}
+            </button>
+          </div>
 
-      {/* Tips Card */}
-      <div className="mt-6 bg-slate-800 rounded-lg p-6 border border-slate-700">
-        <h3 className="text-lg font-semibold text-white mb-3">💡 Sleep Tracking Tips</h3>
-        <ul className="space-y-2 text-slate-300">
-          <li>• We automatically suggest sleep quality based on your sleep duration</li>
-          <li>• Optimal sleep is 7-9 hours for most adults</li>
-          <li>• You can adjust the suggested quality based on how you actually feel</li>
-          <li>• Track consistently to identify your personal sleep patterns</li>
-          <li>• Add notes about factors that affected your sleep quality</li>
-        </ul>
+          {/* Status Messages */}
+          {success && (
+            <div className="mt-4 p-4 bg-green-900/30 border border-green-800 rounded-md">
+              <p className="text-green-400 text-center">Sleep data logged successfully!</p>
+            </div>
+          )}
+
+          {error && (
+            <div className="mt-4 p-4 bg-red-900/30 border border-red-800 rounded-md">
+              <p className="text-red-400 text-center">{error}</p>
+            </div>
+          )}
+        </form>
       </div>
     </div>
   )

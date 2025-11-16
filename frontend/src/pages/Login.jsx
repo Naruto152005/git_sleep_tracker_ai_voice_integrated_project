@@ -36,7 +36,7 @@ const Login = ({ onLogin }) => {
           <h2 className="mt-6 text-center text-3xl font-extrabold text-white">
             AI Sleep & Productivity Coach
           </h2>
-          <p className="mt-2 text-center text-sm text-slate-400">
+          <p className="mt-2 text-center text-sm text-slate-300">
             {isRegister ? 'Create your account' : 'Sign in to your account'}
           </p>
         </div>
@@ -53,7 +53,7 @@ const Login = ({ onLogin }) => {
                   name="name"
                   type="text"
                   required={isRegister}
-                  className="appearance-none rounded-lg relative block w-full px-3 py-2 border border-slate-700 bg-slate-800 text-white placeholder-slate-400 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                  className="appearance-none rounded-lg relative block w-full px-3 py-2 border border-slate-600 bg-slate-800 text-white placeholder-slate-400 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                   placeholder="Full Name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -71,7 +71,7 @@ const Login = ({ onLogin }) => {
                 type="email"
                 autoComplete="email"
                 required
-                className="appearance-none rounded-lg relative block w-full px-3 py-2 border border-slate-700 bg-slate-800 text-white placeholder-slate-400 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                className="appearance-none rounded-lg relative block w-full px-3 py-2 border border-slate-600 bg-slate-800 text-white placeholder-slate-400 focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
                 placeholder="Email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

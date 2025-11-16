@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { sleepAPI, productivityAPI, coachAPI } from '../services/api'
 import { Bar } from 'react-chartjs-2'
 import {
@@ -10,6 +11,7 @@ import {
   Tooltip,
   Legend,
 } from 'chart.js'
+import { StarIcon, FaceSmileIcon } from '@heroicons/react/24/solid'
 
 ChartJS.register(
   CategoryScale,
@@ -105,7 +107,7 @@ const Dashboard = ({ userId }) => {
       legend: {
         position: 'top',
         labels: { 
-          color: '#e2e8f0',
+          color: '#94a3b8',
           padding: 15,
           font: { size: 12 }
         }
@@ -113,15 +115,15 @@ const Dashboard = ({ userId }) => {
       title: {
         display: true,
         text: `Last ${dateRange} Days Sleep Trends`,
-        color: '#e2e8f0',
+        color: '#64748b',
         font: { size: 18, weight: 'bold' },
         padding: 20
       },
       tooltip: {
-        backgroundColor: 'rgba(15, 23, 42, 0.9)',
-        titleColor: '#e2e8f0',
-        bodyColor: '#cbd5e1',
-        borderColor: '#475569',
+        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+        titleColor: '#1e293b',
+        bodyColor: '#334155',
+        borderColor: '#e2e8f0',
         borderWidth: 1,
         padding: 12,
         displayColors: true
@@ -131,26 +133,78 @@ const Dashboard = ({ userId }) => {
       y: {
         beginAtZero: true,
         ticks: { 
-          color: '#94a3b8',
+          color: '#64748b',
           font: { size: 11 }
         },
         grid: { 
-          color: '#334155',
+          color: '#e2e8f0',
           lineWidth: 1
         }
       },
       x: {
         ticks: { 
-          color: '#94a3b8',
+          color: '#64748b',
           font: { size: 11 }
         },
         grid: { 
-          color: '#334155',
+          color: '#e2e8f0',
           lineWidth: 1
         }
       }
     }
   }
+
+  // Update chart options for dark mode
+  const updateChartOptionsForTheme = (isDark) => {
+    if (isDark) {
+      chartOptions.plugins.legend.labels.color = '#94a3b8';
+      chartOptions.plugins.title.color = '#e2e8f0';
+      chartOptions.plugins.tooltip.backgroundColor = 'rgba(15, 23, 42, 0.9)';
+      chartOptions.plugins.tooltip.titleColor = '#e2e8f0';
+      chartOptions.plugins.tooltip.bodyColor = '#cbd5e1';
+      chartOptions.plugins.tooltip.borderColor = '#475569';
+      chartOptions.scales.y.ticks.color = '#94a3b8';
+      chartOptions.scales.y.grid.color = '#334155';
+      chartOptions.scales.x.ticks.color = '#94a3b8';
+      chartOptions.scales.x.grid.color = '#334155';
+    } else {
+      chartOptions.plugins.legend.labels.color = '#64748b';
+      chartOptions.plugins.title.color = '#64748b';
+      chartOptions.plugins.tooltip.backgroundColor = 'rgba(255, 255, 255, 0.9)';
+      chartOptions.plugins.tooltip.titleColor = '#1e293b';
+      chartOptions.plugins.tooltip.bodyColor = '#334155';
+      chartOptions.plugins.tooltip.borderColor = '#e2e8f0';
+      chartOptions.scales.y.ticks.color = '#64748b';
+      chartOptions.scales.y.grid.color = '#e2e8f0';
+      chartOptions.scales.x.ticks.color = '#64748b';
+      chartOptions.scales.x.grid.color = '#e2e8f0';
+    }
+  };
+
+  // Check for dark mode and update chart options
+  useEffect(() => {
+    const isDark = document.documentElement.classList.contains('dark');
+    updateChartOptionsForTheme(isDark);
+  }, []);
+
+  // Watch for theme changes
+  useEffect(() => {
+    const handleThemeChange = () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      updateChartOptionsForTheme(isDark);
+      // Force chart re-render
+      setSleepLogs(prev => [...prev]);
+    };
+
+    // Listen for theme changes
+    const observer = new MutationObserver(handleThemeChange);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+
+    return () => observer.disconnect();
+  }, []);
 
   const handleClearData = async () => {
     try {
@@ -224,16 +278,13 @@ const Dashboard = ({ userId }) => {
         <h1 className="text-3xl font-bold text-white">Dashboard</h1>
         
         <div className="flex flex-wrap items-center gap-3">
-          {/* Date Range Selector */}
           <div className="flex items-center gap-2">
-            <label htmlFor="dateRange" className="text-sm text-slate-300">
-              View:
-            </label>
+            <span className="text-sm text-slate-600 dark:text-slate-300">Date Range:</span>
             <select
               id="dateRange"
               value={dateRange}
               onChange={(e) => setDateRange(Number(e.target.value))}
-              className="px-4 py-2 bg-slate-700 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="px-4 py-2 bg-slate-800 border border-slate-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
               <option value={7}>Last 7 days</option>
               <option value={14}>Last 14 days</option>
@@ -270,60 +321,144 @@ const Dashboard = ({ userId }) => {
       {sleepAnalytics && sleepAnalytics.total_entries > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
-            <h3 className="text-slate-400 text-sm font-medium">Average Sleep Duration</h3>
+            <h3 className="text-slate-300 text-sm font-medium">Average Sleep Duration</h3>
             <p className="text-3xl font-bold text-white mt-2">{sleepAnalytics.average_duration}h</p>
             <p className="text-sm text-slate-400 mt-1">Last {dateRange} days</p>
           </div>
 
           <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
-            <h3 className="text-slate-400 text-sm font-medium">Average Sleep Quality</h3>
+            <h3 className="text-slate-300 text-sm font-medium">Average Sleep Quality</h3>
             <p className="text-3xl font-bold text-white mt-2">{sleepAnalytics.average_quality}/5</p>
             <p className="text-sm text-slate-400 mt-1">Quality rating</p>
           </div>
 
           <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
-            <h3 className="text-slate-400 text-sm font-medium">Consistency Score</h3>
+            <h3 className="text-slate-300 text-sm font-medium">Consistency Score</h3>
             <p className="text-3xl font-bold text-white mt-2">{sleepAnalytics.consistency_score}%</p>
-            <p className="text-sm text-slate-400 mt-1">Sleep pattern consistency</p>
+            <p className="text-sm text-slate-400 mt-1">Based on sleep time variance</p>
           </div>
         </div>
       )}
 
-      {/* Chart */}
-      {sleepLogs.length > 0 && (
+      {/* Sleep Trends Chart */}
+      {sleepLogs.length > 0 ? (
         <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
           <Bar data={chartData} options={chartOptions} />
         </div>
-      )}
-
-      {sleepLogs.length === 0 && (
-        <div className="bg-slate-800 rounded-lg p-12 border border-slate-700 text-center">
-          <p className="text-slate-400 text-lg">No sleep data yet. Start tracking your sleep to see insights!</p>
+      ) : (
+        <div className="bg-slate-800 rounded-lg p-6 border border-slate-700">
+          <div className="text-center py-12">
+            <div className="text-5xl mb-4">📊</div>
+            <h3 className="text-xl font-semibold text-white mb-2">No Sleep Data Yet</h3>
+            <p className="text-slate-300 mb-6">
+              Start tracking your sleep to see trends and insights
+            </p>
+            <Link
+              to="/sleep"
+              className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+            >
+              Log Sleep Data
+            </Link>
+          </div>
         </div>
       )}
 
-      {/* Clear Data Confirmation Modal */}
+      {/* Sleep Logs Table */}
+      {sleepLogs.length > 0 && (
+        <div className="bg-slate-800 rounded-lg border border-slate-700">
+          <div className="px-6 py-4 border-b border-slate-700">
+            <h2 className="text-xl font-semibold text-white">Recent Sleep Logs</h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-700">
+              <thead className="bg-slate-700">
+                <tr>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-300 uppercase tracking-wider">Date</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-300 uppercase tracking-wider">Duration</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-300 uppercase tracking-wider">Quality</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-300 uppercase tracking-wider">Mood</th>
+                </tr>
+              </thead>
+              <tbody className="bg-slate-800 divide-y divide-slate-700">
+                {sleepLogs.slice().reverse().slice(0, 5).map((log) => (
+                  <tr key={log._id} className="hover:bg-slate-50 dark:hover:bg-slate-700">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">
+                      {new Date(log.date || log.created_at).toLocaleDateString()}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">
+                      {log.duration_hours}h
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">
+                      <div className="flex items-center">
+                        <span className="mr-2">{log.sleep_quality}/5</span>
+                        <div className="flex">
+                          {[...Array(5)].map((_, i) => (
+                            <StarIcon
+                              key={i}
+                              className={`h-4 w-4 ${
+                                i < log.sleep_quality
+                                  ? 'text-yellow-400 fill-current'
+                                  : 'text-slate-300 dark:text-slate-600'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">
+                      <div className="flex items-center">
+                        <span className="mr-2">{log.mood}/5</span>
+                        <div className="flex">
+                          {[...Array(5)].map((_, i) => (
+                            <FaceSmileIcon
+                              key={i}
+                              className={`h-4 w-4 ${
+                                i < log.mood
+                                  ? 'text-green-400 fill-current'
+                                  : 'text-slate-300 dark:text-slate-600'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="px-6 py-4 bg-slate-700">
+            <Link
+              to="/sleep"
+              className="text-primary-400 hover:text-primary-300 text-sm font-medium"
+            >
+              View all sleep logs →
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* Clear Data Modal */}
       {showClearModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-slate-800 rounded-lg p-6 max-w-md w-full border border-slate-700">
-            <h3 className="text-xl font-bold text-white mb-4">⚠️ Clear All Data?</h3>
-            <p className="text-slate-300 mb-6">
-              This will permanently delete all your sleep and productivity logs. This action cannot be undone.
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg p-6 max-w-md w-full dark:bg-slate-800">
+            <h3 className="text-lg font-medium text-slate-800 mb-4 dark:text-white">Clear All Data</h3>
+            <p className="text-slate-600 mb-6 dark:text-slate-300">
+              Are you sure you want to clear all sleep and productivity data? This action cannot be undone.
             </p>
-            <div className="flex gap-3 justify-end">
+            <div className="flex justify-end gap-3">
               <button
                 onClick={() => setShowClearModal(false)}
-                disabled={clearLoading}
-                className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-md transition-colors disabled:opacity-50"
+                className="px-4 py-2 border border-slate-300 rounded-md text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700"
               >
                 Cancel
               </button>
               <button
                 onClick={handleClearData}
                 disabled={clearLoading}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md transition-colors disabled:opacity-50"
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {clearLoading ? 'Clearing...' : 'Yes, Clear All'}
+                {clearLoading ? 'Clearing...' : 'Clear Data'}
               </button>
             </div>
           </div>

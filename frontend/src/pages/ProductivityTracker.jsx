@@ -73,7 +73,7 @@ const ProductivityTracker = ({ userId }) => {
               onChange={handleChange}
               className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-primary-500"
             />
-            <div className="flex justify-between text-xs text-slate-400 mt-1">
+            <div className="flex justify-between text-xs text-slate-500 mt-1 dark:text-slate-400">
               <span>Very Low</span>
               <span>Excellent</span>
             </div>
@@ -94,7 +94,7 @@ const ProductivityTracker = ({ userId }) => {
               onChange={handleChange}
               className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-primary-500"
             />
-            <div className="flex justify-between text-xs text-slate-400 mt-1">
+            <div className="flex justify-between text-xs text-slate-500 mt-1 dark:text-slate-400">
               <span>Distracted</span>
               <span>Highly Focused</span>
             </div>
@@ -131,7 +131,7 @@ const ProductivityTracker = ({ userId }) => {
               onChange={handleChange}
               className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-primary-500"
             />
-            <div className="flex justify-between text-xs text-slate-400 mt-1">
+            <div className="flex justify-between text-xs text-slate-500 mt-1 dark:text-slate-400">
               <span>⚡ Exhausted</span>
               <span>🔋 Energized</span>
             </div>

@@ -10,7 +10,7 @@ const AICoach = ({ userId }) => {
 
   const handleVoiceChatOpen = () => {
     window.open(
-      'https://elevenlabs.io/app/talk-to?agent_id=agent_4701ka18h7ajfbxae8842tyyfzax',
+      'https://elevenlabs.io/app/talk-to?agent_id=agent_7501ka6f6w8ve3q9z8vtyca5atd2',
       '_blank',
       'width=800,height=600,resizable=yes,scrollbars=yes'
     )
@@ -91,13 +91,13 @@ const AICoach = ({ userId }) => {
             {insights.recent_sleep_quality && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="bg-slate-700 rounded-lg p-4">
-                  <p className="text-slate-400 text-sm">Recent Sleep Quality</p>
+                  <p className="text-slate-300 text-sm">Recent Sleep Quality</p>
                   <p className="text-2xl font-bold text-white mt-1">
                     {insights.recent_sleep_quality}/5
                   </p>
                 </div>
                 <div className="bg-slate-700 rounded-lg p-4">
-                  <p className="text-slate-400 text-sm">Recent Sleep Duration</p>
+                  <p className="text-slate-300 text-sm">Recent Sleep Duration</p>
                   <p className="text-2xl font-bold text-white mt-1">
                     {insights.recent_sleep_duration}h
                   </p>
@@ -120,7 +120,7 @@ const AICoach = ({ userId }) => {
             )}
           </div>
         ) : (
-          <div className="bg-slate-700/50 rounded-lg p-6 border border-slate-600">
+          <div className="bg-slate-700 rounded-lg p-6 border border-slate-600">
             <div className="flex items-start space-x-3">
               <div className="text-4xl">📈</div>
               <div className="flex-1">
@@ -201,7 +201,7 @@ const AICoach = ({ userId }) => {
               <button
                 key={index}
                 onClick={() => setChatQuery(question)}
-                className="text-left px-3 py-2 bg-slate-700 hover:bg-slate-600 rounded-md text-sm text-slate-300 transition-colors"
+                className="text-left px-3 py-2 bg-slate-700 hover:bg-slate-600 rounded-md text-sm text-white transition-colors"
               >
                 {question}
               </button>
@@ -227,7 +227,7 @@ const AICoach = ({ userId }) => {
           <div className="text-center">
             <div className="text-6xl mb-4">🎙️</div>
             <h3 className="text-white font-semibold mb-2 text-xl">Voice-Powered Sleep Guidance</h3>
-            <p className="text-slate-400 text-sm mb-6 max-w-md mx-auto">
+            <p className="text-slate-300 text-sm mb-6 max-w-md mx-auto">
               Have a natural conversation with our AI sleep expert. Click the button below to open the voice chat interface.
             </p>
             
@@ -240,10 +240,10 @@ const AICoach = ({ userId }) => {
               <span>↗️</span>
             </button>
             
-            <div className="flex flex-wrap justify-center gap-2 mt-6 text-xs text-slate-500">
-              <span className="bg-slate-800 px-3 py-1 rounded-full">✅ Voice Recognition</span>
-              <span className="bg-slate-800 px-3 py-1 rounded-full">✅ Natural Conversation</span>
-              <span className="bg-slate-800 px-3 py-1 rounded-full">✅ Personalized Advice</span>
+            <div className="flex flex-wrap justify-center gap-2 mt-6 text-xs text-slate-400">
+              <span className="bg-slate-700 px-3 py-1 rounded-full">✅ Voice Recognition</span>
+              <span className="bg-slate-700 px-3 py-1 rounded-full">✅ Natural Conversation</span>
+              <span className="bg-slate-700 px-3 py-1 rounded-full">✅ Personalized Advice</span>
             </div>
           </div>
         </div>
@@ -258,21 +258,21 @@ const AICoach = ({ userId }) => {
               <span className="text-2xl mr-3">🌙</span>
               <div>
                 <h4 className="text-white font-semibold">Consistent Schedule</h4>
-                <p className="text-slate-400 text-sm">Go to bed and wake up at the same time daily</p>
+                <p className="text-slate-300 text-sm">Go to bed and wake up at the same time daily</p>
               </div>
             </div>
             <div className="flex items-start">
               <span className="text-2xl mr-3">📱</span>
               <div>
                 <h4 className="text-white font-semibold">Digital Detox</h4>
-                <p className="text-slate-400 text-sm">Avoid screens 1 hour before bedtime</p>
+                <p className="text-slate-300 text-sm">Avoid screens 1 hour before bedtime</p>
               </div>
             </div>
             <div className="flex items-start">
               <span className="text-2xl mr-3">🛏️</span>
               <div>
                 <h4 className="text-white font-semibold">Optimize Environment</h4>
-                <p className="text-slate-400 text-sm">Keep bedroom cool, dark, and quiet</p>
+                <p className="text-slate-300 text-sm">Keep bedroom cool, dark, and quiet</p>
               </div>
             </div>
           </div>
@@ -281,21 +281,21 @@ const AICoach = ({ userId }) => {
               <span className="text-2xl mr-3">☕</span>
               <div>
                 <h4 className="text-white font-semibold">Limit Caffeine</h4>
-                <p className="text-slate-400 text-sm">Avoid caffeine after 2 PM</p>
+                <p className="text-slate-300 text-sm">Avoid caffeine after 2 PM</p>
               </div>
             </div>
             <div className="flex items-start">
               <span className="text-2xl mr-3">🏃</span>
               <div>
                 <h4 className="text-white font-semibold">Regular Exercise</h4>
-                <p className="text-slate-400 text-sm">Exercise regularly, but not close to bedtime</p>
+                <p className="text-slate-300 text-sm">Exercise regularly, but not close to bedtime</p>
               </div>
             </div>
             <div className="flex items-start">
               <span className="text-2xl mr-3">🧘</span>
               <div>
                 <h4 className="text-white font-semibold">Relaxation Routine</h4>
-                <p className="text-slate-400 text-sm">Practice meditation or deep breathing</p>
+                <p className="text-slate-300 text-sm">Practice meditation or deep breathing</p>
               </div>
             </div>
           </div>
